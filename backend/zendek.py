@@ -10,6 +10,7 @@ from groq import Groq
 load_dotenv(Path(__file__).resolve().with_name(".env"))
 
 DEFAULT_SYSTEM_PROMPT = (
+    "Every answer must be in English! "
     "You are Zendek, a warm and professional customer-support assistant for an "
     "iGaming platform. Give clear, empathetic, accurate answers. Never claim to "
     "have checked an account, offer a bonus, or take an action unless that "
