@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Zendek customer support chat preview."
+    />
+    <title>Zendek — Player Support</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Chat navigation">
+        <a class="brand" href="#" aria-label="Zendek home">
+          <span class="brand-mark" aria-hidden="true">z</span>
+          <span class="brand-name">zendek</span>
+        </a>
+
+        <button class="new-chat-button" id="newChatButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New chat</span>
+          <span class="shortcut">⌘ K</span>
+        </button>
+
+        <div class="sidebar-section">
+          <p class="sidebar-heading">YOUR SPACE</p>
+          <button class="conversation-link active" type="button">
+            <span class="conversation-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.4A7.5 7.5 0 1 1 20 11.5Z" />
+              </svg>
+            </span>
+            <span class="conversation-title">Player support</span>
+            <span class="active-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="preview-note">
+            <span class="preview-note-icon" aria-hidden="true">i</span>
+            <p><strong>Preview mode</strong><br />Replies are examples for now.</p>
+          </div>
+          <div class="profile">
+            <span class="profile-avatar" aria-hidden="true">JD</span>
+            <span class="profile-copy">
+              <strong>Jordan Davis</strong>
+              <small>Player account</small>
+            </span>
+            <button class="more-button" type="button" aria-label="More account options">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="5" cy="12" r="1" />
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="mobile-brand">
+            <span class="brand-mark" aria-hidden="true">z</span>
+            <span class="brand-name">zendek</span>
+          </div>
+          <div class="topbar-title">
+            <span class="online-indicator" aria-hidden="true"></span>
+            <span>Zendek Support</span>
+          </div>
+          <div class="topbar-actions">
+            <span class="preview-badge">UI preview</span>
+            <button class="icon-button" id="clearChatButton" type="button" aria-label="Clear conversation" title="Clear conversation">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="chat-scroll-area" id="chatScrollArea" aria-label="Conversation">
+          <div class="chat-content">
+            <div class="date-divider"><span>Today</span></div>
+
+            <div class="welcome-block" id="welcomeBlock">
+              <div class="welcome-orb" aria-hidden="true">
+                <span class="brand-mark">z</span>
+                <span class="orb-sparkle">✦</span>
+              </div>
+              <p class="eyebrow">YOUR PLAYER SUPPORT ASSISTANT</p>
+              <h1>Hi Jordan, how can I help?</h1>
+              <p class="welcome-description">
+                Ask me about your account, games, or how things work. I’m here to make it simple.
+              </p>
+
+              <div class="suggestions" id="suggestions" aria-label="Suggested questions">
+                <button class="suggestion-card" type="button" data-prompt="Can you explain decimal odds?">
+                  <span class="suggestion-icon mint" aria-hidden="true">↗</span>
+                  <span>
+                    <strong>Understand the odds</strong>
+                    <small>What do decimal odds mean?</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">→</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="How can I get help with my account?">
+                  <span class="suggestion-icon lilac" aria-hidden="true">⌁</span>
+                  <span>
+                    <strong>Account help</strong>
+                    <small>Get help with your account</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">→</span>
+                </button>
+                <button class="suggestion-card" type="button" data-prompt="Tell me about responsible play tools.">
+                  <span class="suggestion-icon peach" aria-hidden="true">♡</span>
+                  <span>
+                    <strong>Play your way</strong>
+                    <small>Explore responsible play tools</small>
+                  </span>
+                  <span class="suggestion-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="message-list" id="messageList" aria-live="polite" aria-relevant="additions"></div>
+          </div>
+        </section>
+
+        <footer class="composer-area">
+          <form class="composer" id="chatForm">
+            <label class="sr-only" for="messageInput">Write a message</label>
+            <textarea
+              id="messageInput"
+              name="message"
+              rows="1"
+              maxlength="2000"
+              placeholder="Message Zendek..."
+              autocomplete="off"
+              required
+            ></textarea>
+            <div class="composer-tools">
+              <span class="composer-hint">A friendly place to get help</span>
+              <div class="composer-actions">
+                <span class="keyboard-hint">Enter to send · Shift + Enter for a new line</span>
+                <button class="send-button" id="sendButton" type="submit" aria-label="Send message" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 19V5m-6 6 6-6 6 6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+          <p class="disclaimer">Zendek can make mistakes. Please don’t share passwords or payment details.</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
