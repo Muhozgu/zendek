@@ -8,13 +8,7 @@ const newChatButton = document.querySelector("#newChatButton");
 const clearChatButton = document.querySelector("#clearChatButton");
 const suggestions = document.querySelector("#suggestions");
 
-const sampleReplies = [
-  "Thanks for reaching out. This is a sample reply in the Zendek UI preview. Once the backend is connected, I’ll be able to help with your question.",
-  "I’m glad you asked. This response is just a preview; the live Zendek assistant will answer here after the backend connection is in place.",
-  "Got it. This chat is currently showing sample replies so you can try the interface. Your real assistant will respond here when connected.",
-];
 
-let replyIndex = 0;
 let isReplying = false;
 
 function getTimeLabel() {
@@ -98,7 +92,7 @@ function setBusy(busy) {
   }
 }
 
-function sendMessage(text) {
+async function sendMessage(text) {
   const message = text.trim();
   if (!message || isReplying) return;
 
@@ -113,15 +107,31 @@ function sendMessage(text) {
   messageList.append(typingIndicator);
   scrollToLatest();
 
-  window.setTimeout(() => {
+  try {
+    const response = await fetch("http://127.0.0.1:8000/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Chat API returned status ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (typeof data.reply !== "string") {
+      throw new Error("Chat API returned an invalid response.");
+    }
+
+    messageList.append(createMessage("assistant", data.reply));
+  } catch (error) {
+    console.error("Failed to get a chat reply:", error);
+    window.alert("Couldn't get a reply. Check that the backend is running, then try again.");
+  } finally {
     typingIndicator.remove();
-    messageList.append(
-      createMessage("assistant", sampleReplies[replyIndex % sampleReplies.length]),
-    );
-    replyIndex += 1;
     setBusy(false);
     scrollToLatest();
-  }, 750);
+  }
 }
 
 function resetChat() {
