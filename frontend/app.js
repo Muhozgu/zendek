@@ -2,21 +2,11 @@ const chatForm = document.querySelector("#chatForm");
 const messageInput = document.querySelector("#messageInput");
 const messageList = document.querySelector("#messageList");
 const chatScrollArea = document.querySelector("#chatScrollArea");
-const welcomeBlock = document.querySelector("#welcomeBlock");
 const sendButton = document.querySelector("#sendButton");
-const newChatButton = document.querySelector("#newChatButton");
 const clearChatButton = document.querySelector("#clearChatButton");
-const suggestions = document.querySelector("#suggestions");
 
 
 let isReplying = false;
-
-function getTimeLabel() {
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date());
-}
 
 function scrollToLatest() {
   chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
@@ -29,25 +19,16 @@ function createMessage(role, content) {
   const avatar = document.createElement("span");
   avatar.className = "message-avatar";
   avatar.setAttribute("aria-hidden", "true");
-  avatar.textContent = role === "assistant" ? "z" : "JD";
+  avatar.textContent = role === "assistant" ? "Z" : "JD";
 
   const body = document.createElement("div");
   body.className = "message-body";
-
-  const meta = document.createElement("div");
-  meta.className = "message-meta";
-
-  const name = document.createElement("strong");
-  name.textContent = role === "assistant" ? "Zendek" : "You";
-  const time = document.createElement("span");
-  time.textContent = getTimeLabel();
-  meta.append(name, time);
 
   const bubble = document.createElement("div");
   bubble.className = "message-bubble";
   bubble.textContent = content;
 
-  body.append(meta, bubble);
+  body.append(bubble);
   row.append(avatar, body);
   return row;
 }
@@ -60,16 +41,10 @@ function createTypingIndicator() {
   const avatar = document.createElement("span");
   avatar.className = "message-avatar";
   avatar.setAttribute("aria-hidden", "true");
-  avatar.textContent = "z";
+  avatar.textContent = "Z";
 
   const body = document.createElement("div");
   body.className = "message-body";
-
-  const meta = document.createElement("div");
-  meta.className = "message-meta";
-  const name = document.createElement("strong");
-  name.textContent = "Zendek";
-  meta.append(name);
 
   const bubble = document.createElement("div");
   bubble.className = "message-bubble typing-bubble";
@@ -78,7 +53,7 @@ function createTypingIndicator() {
     bubble.append(document.createElement("span"));
   }
 
-  body.append(meta, bubble);
+  body.append(bubble);
   row.append(avatar, body);
   return row;
 }
@@ -96,8 +71,6 @@ async function sendMessage(text) {
   const message = text.trim();
   if (!message || isReplying) return;
 
-  welcomeBlock.hidden = true;
-  suggestions.hidden = true;
   messageList.append(createMessage("user", message));
   messageInput.value = "";
   messageInput.style.height = "auto";
@@ -135,9 +108,7 @@ async function sendMessage(text) {
 }
 
 function resetChat() {
-  messageList.replaceChildren();
-  welcomeBlock.hidden = false;
-  suggestions.hidden = false;
+  messageList.replaceChildren(createMessage("assistant", "Hi! How can I help?"));
   messageInput.value = "";
   messageInput.style.height = "auto";
   setBusy(false);
@@ -162,14 +133,6 @@ messageInput.addEventListener("keydown", (event) => {
   }
 });
 
-suggestions.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-prompt]");
-  if (button) {
-    sendMessage(button.dataset.prompt);
-  }
-});
-
-newChatButton.addEventListener("click", resetChat);
 clearChatButton.addEventListener("click", resetChat);
 
 document.addEventListener("keydown", (event) => {

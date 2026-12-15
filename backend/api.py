@@ -15,7 +15,6 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
 
-
 @app.post("/api/chat", response_model=ChatResponse)
 def send_chat_message(request: ChatRequest) -> ChatResponse:
     message = request.message.strip()
