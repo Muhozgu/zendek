@@ -21,9 +21,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse at 68% 7%, rgba(223, 245, 239, 0.6), transparent 34rem),
-    #f7f8fa;
+  background: #f7f6f2;
 }
 
 button,
@@ -48,10 +46,8 @@ button {
   flex-direction: column;
   min-height: 100vh;
   padding: 27px 17px 16px;
-  color: #d7dfe2;
-  background:
-    radial-gradient(ellipse at 0 0, rgba(47, 94, 91, 0.32), transparent 18rem),
-    var(--sidebar);
+  color: #e8eee9;
+  background: #23312e;
 }
 
 .brand,
@@ -95,8 +91,8 @@ button {
   height: 43px;
   margin-top: 37px;
   padding: 0 11px;
-  border: 1px solid rgba(228, 242, 240, 0.14);
-  border-radius: 10px;
+  border: 1px solid rgba(228, 242, 240, 0.16);
+  border-radius: 8px;
   color: #f3f7f6;
   background: rgba(255, 255, 255, 0.055);
   text-align: left;
@@ -202,8 +198,8 @@ button {
   margin: 0 3px 15px;
   padding: 12px 11px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.035);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .preview-note-icon {
@@ -302,9 +298,8 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 0 35px;
-  border-bottom: 1px solid rgba(231, 234, 237, 0.8);
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px);
+  border-bottom: 1px solid #e7e5df;
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .mobile-brand {
@@ -334,7 +329,7 @@ button {
 
 .preview-badge {
   padding: 6px 9px;
-  border: 1px solid #dfeee9;
+  border: 1px solid #dde8df;
   border-radius: 20px;
   color: #428b78;
   background: #f3fbf7;
@@ -376,6 +371,7 @@ button {
   flex: 1;
   overflow-y: auto;
   scroll-behavior: smooth;
+  background: #fbfaf7;
 }
 
 .chat-content {
@@ -405,7 +401,7 @@ button {
 
 .welcome-block {
   max-width: 620px;
-  margin: 0 auto 34px;
+  margin: 12px auto 34px;
   text-align: center;
   animation: rise-in 420ms ease both;
 }
@@ -413,37 +409,34 @@ button {
 .welcome-orb {
   position: relative;
   display: grid;
-  width: 58px;
-  height: 58px;
-  margin: 6px auto 16px;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 17px;
   place-items: center;
   border: 1px solid rgba(36, 184, 154, 0.16);
-  border-radius: 20px;
-  background: linear-gradient(145deg, #e1fbf2, #c8f3e7);
-  box-shadow: 0 8px 25px rgba(56, 170, 143, 0.12);
-  transform: rotate(-4deg);
+  border-radius: 50%;
+  background: #edf5ef;
+  box-shadow: none;
+  transform: none;
 }
 
 .welcome-orb .brand-mark {
-  width: 37px;
-  height: 37px;
-  border-radius: 13px;
-  font-size: 28px;
-  transform: rotate(4deg);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  background: #39705e;
+  font-size: 24px;
+  transform: none;
 }
 
 .orb-sparkle {
-  position: absolute;
-  top: -8px;
-  right: -9px;
-  color: #e6a650;
-  font-size: 17px;
-  text-shadow: 0 2px 6px rgba(230, 166, 80, 0.25);
+  display: none;
 }
 
 .eyebrow {
   margin: 0 0 9px;
-  color: #7b9f95;
+  color: #789083;
   font-size: 9px;
   font-weight: 720;
   letter-spacing: 1.55px;
@@ -452,9 +445,9 @@ button {
 .welcome-block h1 {
   margin: 0;
   color: #222b33;
-  font-size: clamp(25px, 3.2vw, 34px);
-  font-weight: 660;
-  letter-spacing: -1.35px;
+  font-size: clamp(25px, 3.2vw, 32px);
+  font-weight: 680;
+  letter-spacing: -0.9px;
   line-height: 1.18;
 }
 
@@ -482,17 +475,17 @@ button {
   gap: 9px;
   padding: 12px 10px;
   border: 1px solid #e8ebed;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 2px 7px rgba(35, 54, 60, 0.025);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(55, 55, 45, 0.025);
   cursor: pointer;
   transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .suggestion-card:hover {
-  transform: translateY(-2px);
-  border-color: #bce7d9;
-  box-shadow: 0 7px 20px rgba(35, 74, 65, 0.08);
+  transform: translateY(-1px);
+  border-color: #cadfd3;
+  box-shadow: 0 5px 14px rgba(55, 75, 65, 0.07);
 }
 
 .suggestion-icon {
@@ -624,7 +617,7 @@ button {
 .message-bubble {
   padding: 11px 14px;
   border: 1px solid #e9ecee;
-  border-radius: 4px 14px 14px;
+  border-radius: 4px 12px 12px;
   color: #4f5861;
   background: rgba(255, 255, 255, 0.88);
   box-shadow: 0 3px 9px rgba(42, 60, 64, 0.025);
@@ -636,7 +629,7 @@ button {
 
 .message-row.user .message-bubble {
   border-color: #d9f0e8;
-  border-radius: 14px 4px 14px 14px;
+  border-radius: 12px 4px 12px 12px;
   color: #285447;
   background: #e9f8f1;
 }
@@ -675,7 +668,7 @@ button {
 .composer {
   padding: 12px 12px 9px 16px;
   border: 1px solid #e3e8e8;
-  border-radius: 15px;
+  border-radius: 11px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 7px 24px rgba(40, 61, 63, 0.07), 0 1px 3px rgba(40, 61, 63, 0.04);
   transition: border-color 160ms ease, box-shadow 160ms ease;
