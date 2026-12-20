@@ -61,7 +61,7 @@ function ProfilePanel() {
 }
 
 type Message = { id: number; from: 'support' | 'you'; text: string; time: Date; file?: File }
-const topics = ['Help with an order', 'Account settings', 'Something else']
+const topics = ['Help with an bonus', 'Account closure', 'Something else']
 const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
 const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
 const apiUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/chat'
