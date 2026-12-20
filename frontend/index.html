@@ -1,60 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="<!-- figma:lang -->">
   <head>
+    <!-- figma:head-start -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A simple chat interface." />
-    <title>Chat</title>
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.js" defer></script>
+    <title>Zendek Support</title>
+    <!-- figma:head-end -->
   </head>
   <body>
-    <main class="chat-app">
-      <header class="chat-header">
-        <div class="chat-person">
-          <span class="avatar" aria-hidden="true">Z</span>
-          <div>
-            <strong>Zendek</strong>
-            <span class="status"><i aria-hidden="true"></i>Active now</span>
-          </div>
-        </div>
-        <button class="icon-button" id="clearChatButton" type="button" aria-label="Clear conversation" title="Clear conversation">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-          </svg>
-        </button>
-      </header>
-
-      <section class="chat-scroll-area" id="chatScrollArea" aria-label="Conversation">
-        <div class="message-list" id="messageList" aria-live="polite" aria-relevant="additions">
-          <article class="message-row assistant">
-            <span class="message-avatar" aria-hidden="true">Z</span>
-            <div class="message-body">
-              <div class="message-bubble">Hi! How can I help?</div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <footer class="composer-area">
-        <form class="composer" id="chatForm">
-          <label class="sr-only" for="messageInput">Write a message</label>
-          <textarea
-            id="messageInput"
-            name="message"
-            rows="1"
-            maxlength="2000"
-            placeholder="Aa"
-            autocomplete="off"
-            required
-          ></textarea>
-          <button class="send-button" id="sendButton" type="submit" aria-label="Send message" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m4 12 16-8-6 16-2.5-6L4 12Z" />
-            </svg>
-          </button>
-        </form>
-      </footer>
-    </main>
+    <!-- figma:body-start -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- figma:body-end -->
   </body>
 </html>

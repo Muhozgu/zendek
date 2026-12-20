@@ -1,14 +1,14 @@
 # Zendek
 
 Zendek is a local development prototype for an AI-powered player-support chat
-experience. The frontend is a static HTML, CSS, and JavaScript app. A Python API
-connects it to the existing chat service, which sends prompts to Groq.
+experience. A React frontend connects to a Python API, which sends prompts to
+Groq.
 
 ## Architecture
 
 ```text
 Browser
-  └─ frontend/index.html + app.js
+  └─ React frontend (Vite)
        └─ POST http://127.0.0.1:8000/api/chat
             └─ backend/api.py (FastAPI)
                  └─ backend/zendek.py (chat service)
@@ -25,14 +25,12 @@ store it yet.
 
 ## Why these tools?
 
-- **HTML, CSS, and JavaScript:** The preview is a small static UI, so it does
-  not need a frontend framework, build step, or Node.js.
-- **Python's `http.server`:** Serves the frontend over HTTP for local
-  development. This is more reliable than opening the page as a `file://` URL.
+- **React + Vite:** Provides the interactive frontend and local development
+  server with hot reload.
 - **FastAPI:** Provides a small HTTP/JSON layer, validates incoming requests,
   and generates the interactive API docs at `/docs`.
 - **Uvicorn:** Runs the FastAPI app as a local web server.
-- **CORS middleware:** Allows the browser page on port `5500` to call the API
+- **CORS middleware:** Allows the browser page on port `8443` to call the API
   on port `8000`. Different ports are different browser origins.
 - **Groq's Python SDK:** Lets the backend call the configured Groq model.
 - **`python-dotenv`:** Loads local settings from `backend/.env` without
@@ -44,6 +42,8 @@ deployment.
 ## Requirements
 
 - Python installed and available in PowerShell as `python`
+- Node.js 22
+- pnpm 10.34.3
 - A Groq API key
 
 ## Setup (Windows PowerShell)
@@ -99,24 +99,32 @@ Trying the endpoint sends a real request to Groq and may use your API quota.
 
 ### 4. Start the frontend
 
-Open a second PowerShell terminal and run this from the repository root:
+Open a second PowerShell terminal and run:
 
 ```powershell
-cd C:\Users\muhoz\Projects\zendek
-python -m http.server 5500 --directory frontend
+cd C:\Users\muhoz\Projects\zendek\frontend
+corepack enable
+corepack prepare pnpm@10.34.3 --activate
+pnpm install
+pnpm dev
 ```
 
-Keep this terminal open too, then visit <http://localhost:5500>. Send a message
-to check that the frontend receives a reply.
+Keep this terminal open too, then visit <http://localhost:8443>. Send a message
+to check that the frontend receives a reply from the backend.
+
+To use a different backend URL, create `frontend/.env.local`:
+
+```dotenv
+VITE_API_URL=http://127.0.0.1:8000/api/chat
+```
 
 Stop either server with `Ctrl+C` in its terminal.
 
 ## Local connection settings
 
-- The frontend sends requests to `http://127.0.0.1:8000/api/chat` in
-  `frontend/app.js`.
-- The API allows frontend origins `http://localhost:5500` and
-  `http://127.0.0.1:5500` in `backend/api.py`.
+- The frontend sends requests to `http://127.0.0.1:8000/api/chat` by default.
+- The API allows frontend origins `http://localhost:8443` and
+  `http://127.0.0.1:8443` in `backend/api.py`.
 
 If you change the frontend port, update the allowed origins in `backend/api.py`.
 If you change the API host or port, update the URL in `frontend/app.js` as well.
@@ -128,7 +136,7 @@ If you change the API host or port, update the URL in `frontend/app.js` as well.
 - **`ModuleNotFoundError`:** Install the packages using the virtual
   environment's Python command shown above.
 - **The chat reports it could not connect:** Check that both servers are
-  running and that the API URL in `frontend/app.js` matches the backend.
+  running and that `VITE_API_URL` matches the backend.
 - **A CORS error appears in the browser:** Check that the frontend's exact
   origin (scheme, hostname, and port) is listed in `backend/api.py`.
 - **The API returns an error:** Check the backend terminal for details. Do not

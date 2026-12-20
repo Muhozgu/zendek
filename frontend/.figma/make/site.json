@@ -1,0 +1,10 @@
+{
+  "description": "A customer support chat app where users can join or leave conversations, message a support agent, and share attachments through an intuitive chat interface.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

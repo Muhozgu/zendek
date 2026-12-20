@@ -1,11 +1,19 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from pathlib import Path
-from fastapi.staticfiles import StaticFiles
 from zendek import chat
 
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8443",
+        "http://127.0.0.1:8443",
+    ],
+    allow_methods=["POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 class ChatRequest(BaseModel):
@@ -24,11 +32,3 @@ def send_chat_message(request: ChatRequest) -> ChatResponse:
         raise HTTPException(status_code=422, detail="Message must not be empty.")
 
     return ChatResponse(reply=chat(message))
-
-
-frontend_directory = Path(__file__).resolve().parent.parent / "frontend"
-app.mount(
-    "/",
-    StaticFiles(directory=str(frontend_directory), html=True),
-    name="frontend",
-)
