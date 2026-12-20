@@ -55,7 +55,7 @@ function ProfilePanel() {
         </div>
       </div>
       <p className="mt-8 font-display text-[26px] font-extrabold tracking-[-.04em]">Maya Solis</p>
-      <p className="mt-1 text-sm text-[#e0d2f6]">Customer Support</p>
+      <p className="mt-1 text-sm text-[#e0d2f6]">Customer Support Agent</p>
     </aside>
   )
 }
