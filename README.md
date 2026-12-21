@@ -2,7 +2,7 @@
 
 Zendek is a local development prototype for an AI-powered player-support chat
 experience. A React frontend connects to a Python API, which sends prompts to
-Groq.
+NVIDIA's Nemotron 3.5 Super VL model.
 
 ## Architecture
 
@@ -12,11 +12,11 @@ Browser
        └─ POST http://127.0.0.1:8000/api/chat
             └─ backend/api.py (FastAPI)
                  └─ backend/zendek.py (chat service)
-                      └─ Groq API
+                      └─ NVIDIA API
 ```
 
 The browser sends a message to the FastAPI endpoint and displays the returned
-reply. The Groq API key is read by the backend from `backend/.env`; it must
+reply. The NVIDIA API key is read by the backend from `backend/.env`; it must
 never be placed in frontend code.
 
 The current endpoint sends each message independently. Although the chat
@@ -32,7 +32,7 @@ store it yet.
 - **Uvicorn:** Runs the FastAPI app as a local web server.
 - **CORS middleware:** Allows the browser page on port `8443` to call the API
   on port `8000`. Different ports are different browser origins.
-- **Groq's Python SDK:** Lets the backend call the configured Groq model.
+- **OpenAI-compatible Python SDK:** Lets the backend call NVIDIA's hosted model.
 - **`python-dotenv`:** Loads local settings from `backend/.env` without
   hard-coding secrets in source code.
 
@@ -44,7 +44,7 @@ deployment.
 - Python installed and available in PowerShell as `python`
 - Node.js 22
 - pnpm 10.34.3
-- A Groq API key
+- An NVIDIA API key
 
 ## Setup (Windows PowerShell)
 
@@ -55,7 +55,7 @@ From the repository root:
 ```powershell
 cd C:\Users\muhoz\Projects\zendek\backend
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install fastapi uvicorn groq python-dotenv
+.\.venv\Scripts\python.exe -m pip install -r ..\requirements.txt
 ```
 
 The virtual environment keeps this project's Python packages separate from
@@ -66,13 +66,14 @@ other projects.
 Create or edit `backend/.env` and add your own key:
 
 ```dotenv
-GROQ_API_KEY=your_groq_api_key
+NVIDIA_API_KEY=your_nvidia_api_key
 ```
 
-Optionally select a model; if omitted, the service uses `allam-2-7b`:
+Optionally select a model; if omitted, the service uses
+`nvidia/nemotron-3.5-super-vl-120b-a12b`:
 
 ```dotenv
-GROQ_MODEL=allam-2-7b
+NVIDIA_MODEL=nvidia/nemotron-3.5-super-vl-120b-a12b
 ```
 
 Keep `.env` private. Do not commit or share the API key.
@@ -95,7 +96,7 @@ docs. The `POST /api/chat` endpoint accepts a JSON body such as:
 }
 ```
 
-Trying the endpoint sends a real request to Groq and may use your API quota.
+Trying the endpoint sends a real request to NVIDIA and may use your API quota.
 
 ### 4. Start the frontend
 
@@ -131,7 +132,7 @@ If you change the API host or port, update the URL in `frontend/app.js` as well.
 
 ## Troubleshooting
 
-- **`GROQ_API_KEY is missing`:** Check that the key is set in `backend/.env`
+- **`NVIDIA_API_KEY is missing`:** Check that the key is set in `backend/.env`
   and that the file is named exactly `.env`.
 - **`ModuleNotFoundError`:** Install the packages using the virtual
   environment's Python command shown above.
