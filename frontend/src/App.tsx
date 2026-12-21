@@ -227,7 +227,7 @@ export default function App() {
               <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-3 sm:px-6">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <Avatar />
-                  <div><h1 id="chat-title" className="font-display text-base font-extrabold">Maya Solis</h1><p className="text-sm text-muted">Customer Support</p></div>
+                  <div><h1 id="chat-title" className="font-display text-base font-extrabold">Maya Solis</h1><p className="text-sm text-muted">Customer Support Specialist</p></div>
                 </div>
                 <button onClick={() => dialog.current?.showModal()} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-brand hover:bg-[#f2ebfc]"><Icon name="leave" size={17} /> Leave chat</button>
               </div>
