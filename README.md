@@ -23,6 +23,12 @@ endpoint and displays the returned reply. Sports requests are routed to
 Sportmonks, normalized by the backend, and supplied to the AI as context. The
 AI formats that data but does not calculate or invent fixtures or odds.
 
+The API also exposes:
+
+- `GET /api/matches/today?timezone=Europe/London`
+- `GET /api/matches/next?team=Liverpool`
+- `GET /api/matches/{fixture_id}/odds`
+
 The backend reads API keys from `backend/.env`; keys must never be placed in
 frontend code.
 
