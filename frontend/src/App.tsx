@@ -61,18 +61,23 @@ function ProfilePanel() {
 }
 
 type Message = { id: number; from: 'support' | 'you'; text: string; time: Date; file?: File }
-const topics = ['Help with an bonus', 'Account closure', 'Something else']
+type ChatHistoryItem = { role: 'user' | 'assistant'; content: string }
+const topics = ['Matches played today', 'Premier League matches today', 'Odds for a match']
 const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
 const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
 const apiUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/chat'
 
 type ChatResponse = { reply: string }
 
-async function requestReply(message: string, signal: AbortSignal) {
+async function requestReply(message: string, history: ChatHistoryItem[], signal: AbortSignal) {
   const response = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({
+      message,
+      history,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    }),
     signal,
   })
   const data: unknown = await response.json()
@@ -151,7 +156,14 @@ export default function App() {
     const controller = new AbortController()
     requests.current.add(controller)
     try {
-      const reply = await requestReply(clean, controller.signal)
+      const history = messages
+        .slice(-20)
+        .filter((item) => item.text.trim())
+        .map((item): ChatHistoryItem => ({
+          role: item.from === 'you' ? 'user' : 'assistant',
+          content: item.text,
+        }))
+      const reply = await requestReply(clean, history, controller.signal)
       const response: Message = { id: nextId.current++, from: 'support', text: reply, time: new Date() }
       setMessages((current) => [...current, response])
     } catch (error) {
