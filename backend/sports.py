@@ -8,7 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -19,6 +19,7 @@ load_dotenv(Path(__file__).resolve().with_name(".env"))
 DEFAULT_API_BASE_URL = "https://api.sportmonks.com/v3/football"
 FIXTURE_CACHE_TTL_SECONDS = 300
 ODDS_CACHE_TTL_SECONDS = 60
+TEAM_CACHE_TTL_SECONDS = 3600
 
 _cache: Dict[str, Tuple[float, Any]] = {}
 _cache_lock = threading.Lock()
@@ -208,6 +209,58 @@ def get_fixture_by_id(fixture_id: int) -> Dict[str, Any]:
         raise SportsAPIError("Sportmonks returned no fixture.")
     fixture = _normalize_fixture(data)
     _set_cached(cache_key, fixture, FIXTURE_CACHE_TTL_SECONDS)
+    return fixture
+
+
+def get_next_match_for_team(team_name: str) -> Optional[Dict[str, Any]]:
+    """Return the next upcoming fixture for a team across all competitions."""
+    clean_name = team_name.strip()
+    if not clean_name:
+        raise ValueError("team_name must not be empty.")
+
+    cache_key = f"next-match:{clean_name.casefold()}"
+    cached = _get_cached(cache_key)
+    if cached is not None:
+        return cached
+
+    payload = _request(
+        f"teams/search/{quote(clean_name, safe='')}",
+        {"include": "upcoming"},
+    )
+    teams = payload.get("data")
+    if not isinstance(teams, list):
+        raise SportsAPIError("Sportmonks returned no team list.")
+
+    wanted = clean_name.casefold()
+    exact_matches = [
+        team
+        for team in teams
+        if isinstance(team, dict)
+        and str(team.get("name", "")).casefold() == wanted
+    ]
+    candidates = exact_matches or [
+        team for team in teams if isinstance(team, dict)
+    ]
+    if not candidates:
+        _set_cached(cache_key, None, TEAM_CACHE_TTL_SECONDS)
+        return None
+
+    upcoming = candidates[0].get("upcoming")
+    if not isinstance(upcoming, list) or not upcoming:
+        _set_cached(cache_key, None, TEAM_CACHE_TTL_SECONDS)
+        return None
+
+    upcoming.sort(
+        key=lambda fixture: str(
+            fixture.get("starting_at_timestamp", "")
+        )
+    )
+    fixture_id = upcoming[0].get("id")
+    if not isinstance(fixture_id, int):
+        raise SportsAPIError("Sportmonks returned an invalid upcoming fixture.")
+
+    fixture = get_fixture_by_id(fixture_id)
+    _set_cached(cache_key, fixture, TEAM_CACHE_TTL_SECONDS)
     return fixture
 
 

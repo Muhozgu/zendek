@@ -10,6 +10,7 @@ from sports import (
     filter_matches_by_league,
     get_fixture_by_id,
     get_matches_for_date,
+    get_next_match_for_team,
     get_odds_for_fixture,
 )
 from sports_chat import get_sports_reply
@@ -79,6 +80,11 @@ class OddsResponseEntry(BaseModel):
 class OddsResponse(BaseModel):
     fixture: MatchResponse
     odds: List[OddsResponseEntry]
+
+
+class NextMatchResponse(BaseModel):
+    team: str
+    fixture: Optional[MatchResponse] = None
 
 
 @app.post("/api/chat", response_model=ChatResponse)
@@ -155,3 +161,15 @@ def get_match_odds(fixture_id: int) -> OddsResponse:
         raise HTTPException(status_code=502, detail=str(error)) from error
 
     return OddsResponse(fixture=fixture, odds=odds)
+
+
+@app.get("/api/matches/next", response_model=NextMatchResponse)
+def get_next_match(team: str = Query(..., min_length=1, max_length=100)) -> NextMatchResponse:
+    try:
+        fixture = get_next_match_for_team(team)
+    except SportsAPIError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    return NextMatchResponse(team=team, fixture=fixture)

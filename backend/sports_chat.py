@@ -9,6 +9,7 @@ from sports import (
     date_for_timezone,
     filter_matches_by_league,
     get_matches_for_date,
+    get_next_match_for_team,
     get_odds_for_fixture,
 )
 from zendek import chat
@@ -55,6 +56,29 @@ def _extract_league(
         league = str(match.get("league", "")).strip()
         if league and league.casefold() in text:
             return league
+    return None
+
+
+def _extract_team_name(message: str) -> Optional[str]:
+    text = message.strip()
+    patterns = (
+        r"(.+?)['’]s\s+(?:next|upcoming)\s+(?:match|fixture|game)\b",
+        r"(?:next|upcoming)\s+(?:match|fixture|game)\s+(?:for|of)\s+(.+?)\b",
+        r"\b(.+?)\s+(?:next|upcoming)\s+(?:match|fixture|game)\b",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, text, flags=re.IGNORECASE)
+        if match:
+            team = match.group(1).strip(" ?.,")
+            team = re.sub(
+                r"^(?:what|when|where|who|tell me|check|find|show me|"
+                r"can you tell me|could you tell me)\s+",
+                "",
+                team,
+                flags=re.IGNORECASE,
+            )
+            if team:
+                return team
     return None
 
 
@@ -137,6 +161,43 @@ def get_sports_reply(
         return None
 
     requested_date = date_for_timezone(timezone)
+    next_match_request = bool(
+        re.search(
+            r"\b(?:next|upcoming)\b",
+            message,
+            flags=re.IGNORECASE,
+        )
+    )
+    if next_match_request:
+        team_name = _extract_team_name(message)
+        if team_name is None:
+            context = _sports_context(
+                "next_match_clarification",
+                requested_date,
+                timezone,
+                [],
+            )
+        else:
+            fixture = get_next_match_for_team(team_name)
+            context = _sports_context(
+                "next_match",
+                requested_date,
+                timezone,
+                [fixture] if fixture else [],
+                fixture=fixture,
+            )
+        prompt = (
+            "Use the following application-provided live sports data:\n"
+            f"{context}\n\n"
+            "Answer the user's latest request. If request_type is "
+            "next_match_clarification, ask which team they mean."
+        )
+        return chat(
+            message,
+            conversation_history=conversation_history,
+            system_prompt=f"{SPORTS_SYSTEM_PROMPT}\n\n{prompt}",
+        )
+
     matches = get_matches_for_date(requested_date, timezone)
     league = _extract_league(message, matches)
     filtered_matches = filter_matches_by_league(matches, league)
