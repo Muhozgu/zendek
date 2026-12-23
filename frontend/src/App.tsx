@@ -202,7 +202,7 @@ export default function App() {
   return (
     <div className="flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_76%_43%,#eee7fb_0%,transparent_57%)]">
       <header className="border-b border-[#e8e2f0] bg-[#fcfaff]">
-        <div className="mx-auto flex min-h-[72px] max-w-[1320px] items-center justify-between gap-3 px-5 sm:px-10">
+        <div className="mx-auto flex min-h-18 max-w-330 items-center justify-between gap-3 px-5 sm:px-10">
           <div className="flex items-center gap-2.5 font-display text-[23px] leading-none font-extrabold tracking-[-.06em]">
             <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" className="shrink-0">
               <rect width="36" height="36" rx="11" className="fill-brand" />

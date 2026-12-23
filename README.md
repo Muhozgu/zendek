@@ -2,7 +2,7 @@
 
 Zendek is a local development prototype for an AI-powered player-support chat
 experience. A React frontend connects to a Python API, which retrieves live
-football fixtures and odds from Sportmonks and sends the resulting context to
+football fixtures and odds from ESPN and sends the resulting context to
 the NVIDIA AI model.
 
 ## Architecture
@@ -12,7 +12,7 @@ Browser
   └─ React frontend (Vite)
        └─ POST http://127.0.0.1:8000/api/chat
             └─ backend/api.py (FastAPI)
-                  ├─ backend/sports.py (Sportmonks data)
+                  ├─ backend/sports.py (ESPN data)
                   ├─ backend/sports_chat.py (sports intent routing)
                   └─ backend/zendek.py (AI formatting)
                        └─ NVIDIA API
@@ -20,12 +20,13 @@ Browser
 
 The browser sends a message and recent conversation history to the FastAPI
 endpoint and displays the returned reply. Sports requests are routed to
-Sportmonks, normalized by the backend, and supplied to the AI as context. The
+ESPN, normalized by the backend, and supplied to the AI as context. The
 AI formats that data but does not calculate or invent fixtures or odds.
 
 The API also exposes:
 
 - `GET /api/matches/today?timezone=Europe/London`
+- `GET /api/matches?date=2026-12-21&timezone=UTC`
 - `GET /api/matches/next?team=Liverpool`
 - `GET /api/matches/{fixture_id}/odds`
 
@@ -43,7 +44,8 @@ frontend code.
   on port `8000`. Different ports are different browser origins.
 - **OpenAI-compatible NVIDIA SDK:** Lets the backend call the configured
   NVIDIA model.
-- **Sportmonks Football API:** Supplies live fixtures and pre-match odds.
+- **ESPN Soccer API:** Supplies fixtures, historical match data, and pre-match
+  odds without a provider API key.
 - **`python-dotenv`:** Loads local settings from `backend/.env` without
   hard-coding secrets in source code.
 
@@ -56,7 +58,6 @@ deployment.
 - Node.js 22
 - pnpm 10.34.3
 - A NVIDIA API key
-- A Sportmonks API key
 
 ## Setup (Windows PowerShell)
 
@@ -79,7 +80,6 @@ Create or edit `backend/.env` and add your own key:
 
 ```dotenv
 NVIDIA_API_KEY=your_nvidia_api_key
-SPORTS_API_KEY=your_sportmonks_api_key
 ```
 
 Optionally select a NVIDIA model:
@@ -108,8 +108,8 @@ docs. The `POST /api/chat` endpoint accepts a JSON body such as:
 }
 ```
 
-Trying a sports request sends a real request to Sportmonks and may use your
-provider quota. Trying a normal chat request sends a real request to NVIDIA.
+Trying a sports request sends a real request to ESPN. Trying a normal chat
+request sends a real request to NVIDIA.
 
 ### 4. Start the frontend
 
@@ -147,8 +147,6 @@ If you change the API host or port, update `VITE_API_URL` in the frontend.
 
 - **`NVIDIA_API_KEY is missing`:** Check that the key is set in `backend/.env`
   and that the file is named exactly `.env`.
-- **`SPORTS_API_KEY is missing`:** Add your Sportmonks token to
-  `backend/.env`.
 - **`ModuleNotFoundError`:** Install the packages using the virtual
   environment's Python command shown above.
 - **The chat reports it could not connect:** Check that both servers are
@@ -164,5 +162,5 @@ If you change the API host or port, update `VITE_API_URL` in the frontend.
   public deployment.
 - There is no user authentication, persistent chat storage, or production
   error handling.
-- Sports data access depends on your Sportmonks subscription and league/add-on
-  entitlements.
+- ESPN's public endpoint may change without notice and may not expose every
+  competition or historical date.

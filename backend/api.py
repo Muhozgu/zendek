@@ -1,4 +1,5 @@
 import os
+from datetime import date
 from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
@@ -132,6 +133,28 @@ def get_today_matches(
 ) -> MatchesResponse:
     try:
         requested_date = date_for_timezone(timezone)
+        matches = get_matches_for_date(requested_date, timezone)
+        matches = filter_matches_by_league(matches, league)
+    except SportsAPIError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    return MatchesResponse(
+        date=requested_date.isoformat(),
+        timezone=timezone,
+        league=league,
+        matches=matches,
+    )
+
+
+@app.get("/api/matches", response_model=MatchesResponse)
+def get_matches(
+    requested_date: date = Query(..., alias="date"),
+    timezone: str = Query("UTC", min_length=1, max_length=80),
+    league: Optional[str] = Query(None, min_length=1, max_length=100),
+) -> MatchesResponse:
+    try:
         matches = get_matches_for_date(requested_date, timezone)
         matches = filter_matches_by_league(matches, league)
     except SportsAPIError as error:
