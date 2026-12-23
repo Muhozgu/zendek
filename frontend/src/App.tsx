@@ -69,6 +69,16 @@ const apiUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/chat'
 
 type ChatResponse = { reply: string }
 
+function formatReply(text: string) {
+  return text
+    .replace(/\*{1,2}([^*\n]+)\*{1,2}/g, '$1')
+    .replace(/\*/g, '')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*(?:[-+•]\s+|\d+[.)]\s+)/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
 async function requestReply(message: string, history: ChatHistoryItem[], signal: AbortSignal) {
   const response = await fetch(apiUrl, {
     method: 'POST',
@@ -163,7 +173,7 @@ export default function App() {
           role: item.from === 'you' ? 'user' : 'assistant',
           content: item.text,
         }))
-      const reply = await requestReply(clean, history, controller.signal)
+      const reply = formatReply(await requestReply(clean, history, controller.signal))
       const response: Message = { id: nextId.current++, from: 'support', text: reply, time: new Date() }
       setMessages((current) => [...current, response])
     } catch (error) {
