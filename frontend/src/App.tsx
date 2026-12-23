@@ -21,7 +21,7 @@ function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) 
 function Avatar({ large = false }: { large?: boolean }) {
   const [failed, setFailed] = useState(false)
   return (
-    <div className={`relative grid shrink-0 place-items-center overflow-hidden bg-[#e6dcff] font-display font-extrabold text-brand ${large ? 'h-[220px] w-[200px] rounded-[20px] text-4xl' : 'size-11 rounded-full text-sm'}`}>
+    <div className={`relative grid shrink-0 place-items-center overflow-hidden bg-[#e6dcff] font-display font-extrabold text-brand ${large ? 'h-55 w-50 rounded-[20px] text-4xl' : 'size-11 rounded-full text-sm'}`}>
       {failed ? 'MS' : <img src={portrait} alt={large ? 'Maya Solis' : ''} onError={() => setFailed(true)} className={`size-full object-cover ${large ? 'object-[center_30%]' : 'object-[center_27%] scale-[1.25]'}`} />}
     </div>
   )
@@ -29,7 +29,7 @@ function Avatar({ large = false }: { large?: boolean }) {
 
 function ProfilePanel() {
   return (
-    <aside className="relative isolate flex min-h-[438px] flex-col items-center justify-center overflow-hidden bg-[#241544] px-5 py-9 text-white sm:min-h-[520px] lg:min-h-[562px]" aria-label="Meet your support specialist">
+    <aside className="relative isolate flex min-h-109.5 flex-col items-center justify-center overflow-hidden bg-[#241544] px-5 py-9 text-white sm:min-h-130 lg:min-h-140.5" aria-label="Meet your support specialist">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_60%_50%,#513584_0%,#2e1c55_51%,#231541_85%)]" />
       <svg aria-hidden="true" viewBox="0 0 440 562" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 -z-10 size-full">
         <defs>
