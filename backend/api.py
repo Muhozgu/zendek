@@ -13,6 +13,7 @@ from sports import (
     get_matches_for_date,
     get_next_match_for_team,
     get_odds_for_fixture,
+    get_available_sports,
 )
 from sports_chat import get_sports_reply
 from zendek import chat
@@ -52,6 +53,7 @@ class ChatResponse(BaseModel):
 
 class MatchResponse(BaseModel):
     fixture_id: int
+    sport: str
     league_id: Optional[int] = None
     league: str
     home_team: str
@@ -126,14 +128,25 @@ def send_chat_message(request: ChatRequest) -> ChatResponse:
     return ChatResponse(reply=reply)
 
 
+@app.get("/api/sports", response_model=List[str])
+def get_sports() -> List[str]:
+    return get_available_sports()
+
+
 @app.get("/api/matches/today", response_model=MatchesResponse)
 def get_today_matches(
     timezone: str = Query("UTC", min_length=1, max_length=80),
+    sport: str = Query("all", min_length=1, max_length=80),
     league: Optional[str] = Query(None, min_length=1, max_length=100),
 ) -> MatchesResponse:
     try:
         requested_date = date_for_timezone(timezone)
-        matches = get_matches_for_date(requested_date, timezone)
+        matches = get_matches_for_date(
+            requested_date,
+            timezone,
+            sport,
+            league,
+        )
         matches = filter_matches_by_league(matches, league)
     except SportsAPIError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
@@ -152,10 +165,16 @@ def get_today_matches(
 def get_matches(
     requested_date: date = Query(..., alias="date"),
     timezone: str = Query("UTC", min_length=1, max_length=80),
+    sport: str = Query("all", min_length=1, max_length=80),
     league: Optional[str] = Query(None, min_length=1, max_length=100),
 ) -> MatchesResponse:
     try:
-        matches = get_matches_for_date(requested_date, timezone)
+        matches = get_matches_for_date(
+            requested_date,
+            timezone,
+            sport,
+            league,
+        )
         matches = filter_matches_by_league(matches, league)
     except SportsAPIError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
@@ -171,15 +190,18 @@ def get_matches(
 
 
 @app.get("/api/matches/{fixture_id}/odds", response_model=OddsResponse)
-def get_match_odds(fixture_id: int) -> OddsResponse:
+def get_match_odds(
+    fixture_id: int,
+    sport: str = Query("all", min_length=1, max_length=80),
+) -> OddsResponse:
     if fixture_id <= 0:
         raise HTTPException(
             status_code=422,
             detail="fixture_id must be a positive integer.",
         )
     try:
-        fixture = get_fixture_by_id(fixture_id)
-        odds = get_odds_for_fixture(fixture_id)
+        fixture = get_fixture_by_id(fixture_id, sport)
+        odds = get_odds_for_fixture(fixture_id, sport)
     except SportsAPIError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
 
@@ -187,9 +209,12 @@ def get_match_odds(fixture_id: int) -> OddsResponse:
 
 
 @app.get("/api/matches/next", response_model=NextMatchResponse)
-def get_next_match(team: str = Query(..., min_length=1, max_length=100)) -> NextMatchResponse:
+def get_next_match(
+    team: str = Query(..., min_length=1, max_length=100),
+    sport: str = Query("all", min_length=1, max_length=80),
+) -> NextMatchResponse:
     try:
-        fixture = get_next_match_for_team(team)
+        fixture = get_next_match_for_team(team, sport)
     except SportsAPIError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
     except ValueError as error:

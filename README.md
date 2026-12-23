@@ -2,7 +2,7 @@
 
 Zendek is a local development prototype for an AI-powered player-support chat
 experience. A React frontend connects to a Python API, which retrieves live
-football fixtures and odds from ESPN and sends the resulting context to
+sports fixtures and odds from ESPN and sends the resulting context to
 the NVIDIA AI model.
 
 ## Architecture
@@ -25,10 +25,11 @@ AI formats that data but does not calculate or invent fixtures or odds.
 
 The API also exposes:
 
-- `GET /api/matches/today?timezone=Europe/London`
-- `GET /api/matches?date=2026-12-21&timezone=UTC`
-- `GET /api/matches/next?team=Liverpool`
-- `GET /api/matches/{fixture_id}/odds`
+- `GET /api/sports`
+- `GET /api/matches/today?timezone=Europe/London&sport=basketball`
+- `GET /api/matches?date=2026-12-21&timezone=UTC&sport=all`
+- `GET /api/matches/next?team=Liverpool&sport=football`
+- `GET /api/matches/{fixture_id}/odds?sport=basketball`
 
 The backend reads API keys from `backend/.env`; keys must never be placed in
 frontend code.
@@ -44,8 +45,8 @@ frontend code.
   on port `8000`. Different ports are different browser origins.
 - **OpenAI-compatible NVIDIA SDK:** Lets the backend call the configured
   NVIDIA model.
-- **ESPN Soccer API:** Supplies fixtures, historical match data, and pre-match
-  odds without a provider API key.
+- **ESPN public Site API:** Supplies fixtures, historical match data, and
+  pre-match odds across supported sports without a provider API key.
 - **`python-dotenv`:** Loads local settings from `backend/.env` without
   hard-coding secrets in source code.
 
@@ -163,4 +164,5 @@ If you change the API host or port, update `VITE_API_URL` in the frontend.
 - There is no user authentication, persistent chat storage, or production
   error handling.
 - ESPN's public endpoint may change without notice and may not expose every
-  competition or historical date.
+  competition or historical date. Cricket is not currently available through
+  the ESPN Site API used by this adapter.

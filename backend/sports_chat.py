@@ -11,6 +11,7 @@ from sports import (
     get_matches_for_date,
     get_next_match_for_team,
     get_odds_for_fixture,
+    normalize_sport,
 )
 from zendek import chat
 
@@ -37,14 +38,113 @@ FIXTURE_WORDS = (
     "playing",
     "championship",
     "league",
+    "score",
+    "schedule",
+    "results",
+)
+
+SPORT_WORDS = (
+    "australian football",
+    "afl",
+    "baseball",
+    "mlb",
+    "basketball",
+    "nba",
+    "wnba",
+    "field hockey",
+    "football",
+    "nfl",
+    "golf",
+    "pga",
+    "lpga",
+    "hockey",
+    "nhl",
+    "lacrosse",
+    "nll",
+    "pll",
+    "mma",
+    "ufc",
+    "racing",
+    "formula 1",
+    "nascar",
+    "rugby",
+    "nrl",
+    "soccer",
+    "premier league",
+    "champions league",
+    "tennis",
+    "atp",
+    "wta",
+    "volleyball",
+    "water polo",
 )
 
 
 def _is_sports_request(message: str) -> bool:
     text = message.casefold()
-    return any(word in text for word in ODDS_WORDS) or any(
-        word in text for word in FIXTURE_WORDS
+    return (
+        any(word in text for word in ODDS_WORDS)
+        or any(word in text for word in FIXTURE_WORDS)
+        or any(word in text for word in SPORT_WORDS)
     )
+
+
+def _extract_sport(message: str) -> str:
+    text = message.casefold()
+    for word in (
+        "premier league",
+        "champions league",
+        "soccer",
+        "nba",
+        "wnba",
+        "basketball",
+        "nfl",
+        "american football",
+        "college football",
+        "football",
+        "mlb",
+        "baseball",
+        "nhl",
+        "hockey",
+        "formula 1",
+        "nascar",
+        "racing",
+        "mma",
+        "ufc",
+        "tennis",
+        "atp",
+        "wta",
+        "golf",
+        "pga",
+        "lpga",
+        "rugby league",
+        "nrl",
+        "rugby",
+        "lacrosse",
+        "nll",
+        "pll",
+        "field hockey",
+        "volleyball",
+        "water polo",
+        "australian football",
+        "afl",
+    ):
+        if word in text:
+            return normalize_sport(word)
+    return "all"
+
+
+def _extract_league_hint(message: str) -> Optional[str]:
+    text = message.casefold()
+    for phrase, league_name in (
+        ("women's national basketball association", "WNBA"),
+        ("wnba", "WNBA"),
+        ("women's college basketball", "Women's College Basketball"),
+        ("ncaa women's basketball", "Women's College Basketball"),
+    ):
+        if phrase in text:
+            return league_name
+    return None
 
 
 def _extract_league(
@@ -161,6 +261,7 @@ def get_sports_reply(
         return None
 
     requested_date = date_for_timezone(timezone)
+    sport = _extract_sport(message)
     next_match_request = bool(
         re.search(
             r"\b(?:next|upcoming)\b",
@@ -178,7 +279,7 @@ def get_sports_reply(
                 [],
             )
         else:
-            fixture = get_next_match_for_team(team_name)
+            fixture = get_next_match_for_team(team_name, sport)
             context = _sports_context(
                 "next_match",
                 requested_date,
@@ -198,8 +299,14 @@ def get_sports_reply(
             system_prompt=f"{SPORTS_SYSTEM_PROMPT}\n\n{prompt}",
         )
 
-    matches = get_matches_for_date(requested_date, timezone)
-    league = _extract_league(message, matches)
+    league_hint = _extract_league_hint(message)
+    matches = get_matches_for_date(
+        requested_date,
+        timezone,
+        sport,
+        league_hint,
+    )
+    league = _extract_league(message, matches) or league_hint
     filtered_matches = filter_matches_by_league(matches, league)
 
     wants_odds = any(word in message.casefold() for word in ODDS_WORDS)
@@ -213,7 +320,10 @@ def get_sports_reply(
                 filtered_matches,
             )
         else:
-            odds = get_odds_for_fixture(int(fixture["fixture_id"]))
+            odds = get_odds_for_fixture(
+                int(fixture["fixture_id"]),
+                sport,
+            )
             context = _sports_context(
                 "odds",
                 requested_date,
